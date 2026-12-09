@@ -34,6 +34,10 @@ class LoggerMixin:
             else copy.deepcopy(value)
         )
 
+    def get_stored(self, name, default=None):
+        """Return the value stored for the next logged row, or ``default``."""
+        return self.__dict__.get("_log_row", {}).get(name, default)
+
     def log(self, time=None):
         """Append the current stored values to the log cache, then log sub-loggers."""
         for logger in self._logger_tree():
