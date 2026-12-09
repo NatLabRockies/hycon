@@ -24,7 +24,9 @@ def compute_controls(self, measurements_dict):
 `store()` adds a value to the pending row; it does not append a row to the log or
 write a file. Repeated calls with the same name replace the pending value.
 Attributes are not observed automatically: use `self.store("x", self.x)` at the
-point in the calculation whose value you want to record.
+point in the calculation whose value you want to record. `get_stored(name)` returns a
+pending value, e.g. so a supervisor can adjust a component controller's value before
+it is committed.
 
 ## Commit a row
 
