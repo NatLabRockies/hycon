@@ -91,7 +91,8 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
     def compute_controls(self, measurements_dict):
         """
         Pass necessary information to each component controller, and apply power
-        capping/curtailment.
+        capping/curtailment. Cleared day-ahead power stored by component controllers
+        (``power_cleared_DA``, kW) is cut to the interconnect limit in the same order.
         """
 
         # Compute available storage for charging
@@ -176,6 +177,22 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
             controls_dict.update(cc.compute_controls(measurements_dict))
 
             power_export_total += measurements_dict[cc.cname]["power"]
+
+        # Cut cleared DA to the interconnect limit in curtailment order (rank 0 first) (AI)
+        cleared_DA = {
+            cc.cname: cc.get_stored("power_cleared_DA") for cc in self.component_controllers
+        }
+        excess_DA = sum(v for v in cleared_DA.values() if v is not None) - self._interconnect_limit
+        for cidx in self.curtailment_order:
+            if excess_DA <= 0:
+                break
+            cc = self.component_controllers[cidx]
+            value = cleared_DA[cc.cname]
+            if value is None or value <= 0:
+                continue
+            cut = min(value, excess_DA)
+            cc.store("power_cleared_DA", value - cut)
+            excess_DA -= cut
 
         # Log variables of interest
         self.store("locally_generated_power", locally_generated_power_total)
