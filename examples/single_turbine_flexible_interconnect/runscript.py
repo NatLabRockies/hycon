@@ -2,7 +2,6 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from hercules.hercules_model import HerculesModel
 from hercules.utilities import load_hercules_input
-from hercules.utilities_examples import prepare_output_directory
 from hycon.controllers import (
     BatteryController,
     HybridSupervisoryControllerGeneric,
@@ -12,8 +11,6 @@ from hycon.interfaces import HerculesInterface
 from plot_outputs import plot_outputs
 
 generate_output_plots = True
-
-prepare_output_directory()
 
 # Generate the dynamic interconnect limit over a 24-hour period
 time_hours = pd.date_range(start="2018-05-10 00:00:00", periods=25, freq="1H", tz="UTC")

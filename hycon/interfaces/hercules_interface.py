@@ -175,7 +175,7 @@ class HerculesV2Interface(HerculesInterfaceBase):
     }
     wind_types = ["WindFarm"]
     solar_types = ["SolarPySAMPVWatts"]
-    battery_types = ["BatteryLithiumIon", "BatterySimple"]
+    battery_types = ["BatteryLithiumIon", "BatteryDynamic", "BatteryReservoir"]
     hydrogen_types = ["ElectrolyzerPlant"]
     thermal_types = ["HardCoalSteamTurbine", "OpenCycleGasTurbine"]
     playback_types = ["PowerPlayback"]
@@ -226,4 +226,4 @@ class HerculesV3Interface(HerculesInterfaceBase):
 
 
 # Alias to the interface for the current Hercules release
-HerculesInterface = HerculesV2Interface
+HerculesInterface = HerculesV3Interface
