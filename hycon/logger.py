@@ -18,7 +18,7 @@ class LoggerMixin:
     """
 
     # Attributes that are never modified during runtime (e.g. loaded forecast tables); they are
-    # neither copied nor restored by ControllerBase.compute_controls_without_updating_state or 
+    # neither copied nor restored by ControllerBase.compute_controls_without_updating_state or
     # similar methods.
     _frozen_attributes = ()
 
