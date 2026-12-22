@@ -42,7 +42,7 @@ develop = [
     "isort"
 ]
 examples = [
-    "nlr-hercules~=2.2"
+    "nlr-hercules~=3.0"
 ]
 
 [tool.setuptools.packages.find]
