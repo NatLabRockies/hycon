@@ -36,6 +36,7 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
         self.set_controller_parameters(**controller_parameters)
 
         # Extract interconnection limit, if specified
+        # TODO: Update in alignment with HerculesInterface.
         self._interconnect_limit = self.plant_parameters.get("interconnect_limit", np.inf)
         if self._interconnect_limit == -1 or self._interconnect_limit is None:
             self._interconnect_limit = np.inf

@@ -32,7 +32,7 @@ def hercules_case(request):
 
 
 def test_HerculesInterface_alias():
-    assert HerculesInterface is HerculesV2Interface
+    assert HerculesInterface is HerculesV3Interface
 
 
 def test_hercules_interface_windonly(hercules_case):
@@ -143,6 +143,8 @@ def test_hercules_interface_hybrid(hercules_case):
     )
     assert controls_dict["solar_farm"]["power_setpoint"] == (result["solar_farm"]["power_setpoint"])
     assert controls_dict["battery"]["power_setpoint"] == result["battery"]["power_setpoint"]
+
+    # TODO: address with other interconnect limit cases
     assert (
         interface.plant_parameters["interconnect_limit"]
         == (hercules_dict["plant"]["interconnect_limit"])

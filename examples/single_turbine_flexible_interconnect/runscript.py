@@ -76,6 +76,9 @@ h_dict = load_hercules_input("hercules_input.yaml")
 del h_dict["battery"]
 h_dict["output_dir"] = "outputs_wind_only"
 
+# Rest log on controller to erase memory from previous run
+wind_controller.reset_log()
+
 hmodel = HerculesModel(h_dict)
 interface = HerculesInterface(hmodel.h_dict)
 controller = HybridSupervisoryControllerGeneric(
@@ -92,6 +95,8 @@ print("Finished running wind-only reference tracking case.")
 ### Run case with battery included
 h_dict = load_hercules_input("hercules_input.yaml")
 h_dict["output_dir"] = "outputs_with_battery"
+
+wind_controller.reset_log()
 hmodel = HerculesModel(h_dict)
 interface = HerculesInterface(hmodel.h_dict)
 controller = HybridSupervisoryControllerGeneric(

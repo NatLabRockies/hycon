@@ -77,6 +77,18 @@ class HerculesInterfaceBase(InterfaceBase):
 
         self._lmp_da_keys = tuple(f"{self.lmp_da_key}_{h:02d}" for h in range(24))
 
+        if "interconnect_limit" in self.plant_parameters:
+            if "interconnect_limit_export" in self.plant_parameters:
+                raise ValueError(
+                    "Both 'interconnect_limit' and 'interconnect_limit_export'"
+                    " are present in plant parameters."
+                )
+            self.plant_parameters["interconnect_limit_export"] = self.plant_parameters.pop(
+                "interconnect_limit"
+            )
+        # TODO: Figure out the case where there is no limit. This should appear here, I think.
+
+
     def get_measurements(self, h_dict):
         time = h_dict["time"]
         measurements = {
@@ -175,7 +187,7 @@ class HerculesV2Interface(HerculesInterfaceBase):
     }
     wind_types = ["WindFarm"]
     solar_types = ["SolarPySAMPVWatts"]
-    battery_types = ["BatteryLithiumIon", "BatteryDynamic", "BatteryReservoir"]
+    battery_types = ["BatteryLithiumIon", "BatteryDynamic", "BatteryReservoir", "BatterySimple"]
     hydrogen_types = ["ElectrolyzerPlant"]
     thermal_types = ["HardCoalSteamTurbine", "OpenCycleGasTurbine"]
     playback_types = ["PowerPlayback"]
