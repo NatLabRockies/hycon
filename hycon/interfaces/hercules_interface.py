@@ -88,7 +88,6 @@ class HerculesInterfaceBase(InterfaceBase):
             )
         # TODO: Figure out the case where there is no limit. This should appear here, I think.
 
-
     def get_measurements(self, h_dict):
         time = h_dict["time"]
         measurements = {
