@@ -1,38 +1,6 @@
 import pytest
-from hycon.interfaces import HerculesADInterface, HerculesHybridADInterface, HerculesV3Interface
+from hycon.interfaces import HerculesV3Interface
 from hycon.interfaces.interface_base import InterfaceBase
-
-
-@pytest.fixture
-def test_hercules_v1_dict():
-    return {
-        "dt": 1,
-        "time": 0,
-        "hercules_comms": {
-            "amr_wind": {
-                "test_farm": {
-                    "turbine_wind_directions": [271.0, 272.5],
-                    "turbine_powers": [4000.0, 4001.0],
-                    "wind_speed": 10.0,
-                }
-            }
-        },
-        "py_sims": {
-            "test_battery": {
-                "outputs": {"power": 10.0, "soc": 0.3},
-                "charge_rate": 20,
-                "discharge_rate": 20,
-            },
-            "test_solar": {"outputs": {"power_mw": 1.0, "dni": 1000.0, "aoi": 30.0}},
-            "test_hydrogen": {"outputs": {"H2_mfr": 0.03}},
-            "inputs": {},
-        },
-        "external_signals": {
-            "wind_power_reference": 1000.0,
-            "plant_power_reference": 1000.0,
-            "hydrogen_reference": 0.02,
-        },
-    }
 
 
 @pytest.fixture
@@ -40,7 +8,7 @@ def test_hercules_v3_dict():
     return {
         "dt": 1,
         "time": 0,
-        "plant": {"interconnect_limit": None},
+        "plant": {"interconnect_limit_export": 100000.0},
         "wind_farm": {
             "n_turbines": 2,
             "capacity_rated": 10000.0,
@@ -96,7 +64,7 @@ def test_hercules_v2_dict():
     return {
         "dt": 1,
         "time": 0,
-        "plant": {"interconnect_limit": None},
+        "plant": {"interconnect_limit": 100000.0},
         "wind_farm": {
             "n_turbines": 2,
             "capacity": 10000.0,
@@ -180,24 +148,6 @@ def test_interface_hercules(test_hercules_v3_dict):
     Fixture to create a Hercules v3 interface for testing.
     """
     return HerculesV3Interface(test_hercules_v3_dict)
-
-
-@pytest.fixture
-def test_interface_hercules_ad(test_hercules_v1_dict):
-    """
-    Fixture to create a HerculesADInterface for testing.
-    """
-    return HerculesADInterface(test_hercules_v1_dict)
-
-
-@pytest.fixture
-def test_interface_hercules_hybrid_ad(test_hercules_v1_dict):
-    """
-    Fixture to create a HerculesHybridADInterface for testing.
-    """
-    test_hercules_v1_dict["controller"]["num_batteries"] = 1
-    test_hercules_v1_dict["controller"]["num_solar"] = 1
-    return HerculesHybridADInterface(test_hercules_v1_dict)
 
 
 @pytest.fixture

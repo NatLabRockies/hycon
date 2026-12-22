@@ -55,7 +55,7 @@ class BatteryControllerPeakLockedArbitrage(ControllerBase):
     - ``power_charge_from_excess`` (kW): charging covered by the forecast excess power.
     """
 
-    _no_snapshot_attributes = ("excess_power", "excess_energy", "peak_block_starts")
+    _frozen_attributes = ("excess_power", "excess_energy", "peak_block_starts")
 
     def __init__(self, interface, cname, controller_parameters={}, verbose=True):
         """

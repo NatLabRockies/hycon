@@ -1,5 +1,6 @@
 import copy
 
+import numpy as np
 import pandas as pd
 
 from hycon.interfaces.interface_base import InterfaceBase
@@ -175,7 +176,7 @@ class HerculesV2Interface(HerculesInterfaceBase):
     }
     wind_types = ["WindFarm"]
     solar_types = ["SolarPySAMPVWatts"]
-    battery_types = ["BatteryLithiumIon", "BatterySimple"]
+    battery_types = ["BatteryLithiumIon", "BatteryDynamic", "BatteryReservoir", "BatterySimple"]
     hydrogen_types = ["ElectrolyzerPlant"]
     thermal_types = ["HardCoalSteamTurbine", "OpenCycleGasTurbine"]
     playback_types = ["PowerPlayback"]
@@ -187,6 +188,24 @@ class HerculesV2Interface(HerculesInterfaceBase):
     battery_soc_min_key = "min_SOC"
     lmp_da_key = "lmp_da"
     lmp_rt_key = "lmp_rt"
+
+    def __init__(self, h_dict):
+        super().__init__(h_dict)
+
+        # Handle interconnection limit for v2 Hercules
+        if "interconnect_limit" in self.plant_parameters:
+            limit = self.plant_parameters.pop("interconnect_limit")
+            if limit is None:
+                limit = np.inf
+            elif limit == -1:
+                limit = np.inf
+            elif not isinstance(limit, (float, int)) or not (limit >= 0):
+                raise ValueError(
+                    "interconnect_limit must be non-negative (or -1, indicating no limit)."
+                )
+            self.plant_parameters["interconnect_limit_export"] = limit
+        else:
+            self.plant_parameters["interconnect_limit_export"] = np.inf
 
 
 class HerculesV3Interface(HerculesInterfaceBase):
@@ -226,4 +245,4 @@ class HerculesV3Interface(HerculesInterfaceBase):
 
 
 # Alias to the interface for the current Hercules release
-HerculesInterface = HerculesV2Interface
+HerculesInterface = HerculesV3Interface

@@ -7,6 +7,11 @@ of certain controllers and interfaces. For most examples, you will need to have 
 
 (examples_luwakesteer)=
 ### lookup-based_wake_steering_florisstandin
+
+```{warning}
+This example is not currently running, as it was originally created for use with Hercules v1, which is no longer supported. It may be resurrected in future.
+```
+
 2-turbine example of lookup-based wake steering control with
 {ref}`controllers_luwakesteer`,
 run using Hercules (v1) with the FLORIS standin

@@ -64,7 +64,7 @@ stored during it. It does not append a row to the cache.
 
 The hypothetical calculation snapshots and restores each controller's attributes. Large
 attributes that `compute_controls()` never modifies, such as loaded forecast tables, can be
-listed in the class attribute `_no_snapshot_attributes` so they are neither copied nor
+listed in the class attribute `_frozen_attributes` so they are neither copied nor
 restored.
 
 ## Retrieve and write results

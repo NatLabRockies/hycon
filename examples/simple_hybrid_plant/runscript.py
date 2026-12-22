@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 from hercules.hercules_model import HerculesModel
 from hercules.utilities import load_hercules_input
-from hercules.utilities_examples import prepare_output_directory
 from hycon.controllers import (
     BatteryController,
     HybridSupervisoryControllerGeneric,
@@ -12,8 +11,6 @@ from hycon.interfaces import HerculesInterface
 from plot_outputs import plot_outputs
 
 generate_output_plots = True
-
-prepare_output_directory()
 
 h_dict = load_hercules_input("hercules_input.yaml")
 

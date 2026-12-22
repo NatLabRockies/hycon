@@ -6,10 +6,6 @@ from hycon.logger import LoggerMixin
 
 
 class ControllerBase(LoggerMixin, metaclass=ABCMeta):
-    # Attributes that compute_controls never modifies (e.g. loaded forecast tables); they are
-    # left out of the compute_controls_without_updating_state snapshot (AI)
-    _no_snapshot_attributes = ()
-
     def __init__(self, interface, cname=None, verbose=True):
         super().__init__()
         self._s = interface
@@ -97,18 +93,21 @@ class ControllerBase(LoggerMixin, metaclass=ABCMeta):
         # hypothetical calculation are discarded by the restore.
         loggers = self._logger_tree()
         memo = {id(logger): logger for logger in loggers}
-        # Interfaces are shared plant/simulator handles, not controller state; don't copy them.
+        # Interfaces (shared plant/simulator handles) and frozen attributes are not controller
+        # state; map them to themselves so no logger's snapshot copies them, even when they are
+        # reachable through other attributes.
         for logger in loggers:
-            interface = logger.__dict__.get("_s")
-            if interface is not None:
-                memo[id(interface)] = interface
+            for name in ("_s", *logger._frozen_attributes):
+                obj = logger.__dict__.get(name)
+                if obj is not None:
+                    memo[id(obj)] = obj
         snapshots = []
         for logger in loggers:
             logger.__dict__.setdefault("_log_row", {})
             state = {
                 k: v
                 for k, v in logger.__dict__.items()
-                if k != "_log_cache" and k not in getattr(logger, "_no_snapshot_attributes", ())
+                if k != "_log_cache" and k not in logger._frozen_attributes
             }
             snapshots.append((logger, copy.deepcopy(state, memo)))
         try:
