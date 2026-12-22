@@ -6,14 +6,11 @@ from hercules.grid.grid_utilities import (
     generate_locational_marginal_price_dataframe_from_gridstatus,
 )
 from hercules.hercules_model import HerculesModel
-from hercules.utilities_examples import prepare_output_directory
 from hycon.controllers import BatteryPriceSOCController, HybridSupervisoryControllerGeneric
 from hycon.interfaces import HerculesInterface
 from plot_outputs import plot_outputs
 
 generate_output_plots = True
-
-prepare_output_directory()
 
 # Generate the LMP data needed for the simulation
 df_lmp = generate_locational_marginal_price_dataframe_from_gridstatus(
@@ -38,6 +35,9 @@ hmodel.assign_controller(controller)
 hmodel.run()
 
 hmodel.logger.info("Process completed successfully")
+
+# Save internal controller signals
+hmodel.controller.write_log("outputs/controller_log.p")
 
 if generate_output_plots:
     plot_outputs()

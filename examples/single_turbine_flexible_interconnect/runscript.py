@@ -2,7 +2,6 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from hercules.hercules_model import HerculesModel
 from hercules.utilities import load_hercules_input
-from hercules.utilities_examples import prepare_output_directory
 from hycon.controllers import (
     BatteryController,
     HybridSupervisoryControllerGeneric,
@@ -12,8 +11,6 @@ from hycon.interfaces import HerculesInterface
 from plot_outputs import plot_outputs
 
 generate_output_plots = True
-
-prepare_output_directory()
 
 # Generate the dynamic interconnect limit over a 24-hour period
 time_hours = pd.date_range(start="2018-05-10 00:00:00", periods=25, freq="1H", tz="UTC")
@@ -58,7 +55,7 @@ df.to_csv("flexible_interconnect_limit.csv", index=False)
 h_dict = load_hercules_input("hercules_input.yaml")
 del h_dict["battery"]
 del h_dict["external_data"]  # Remove wind reference
-h_dict["output_file"] = "outputs/hercules_output_baseline.h5"
+h_dict["output_dir"] = "outputs_baseline"
 
 hmodel = HerculesModel(h_dict)
 interface = HerculesInterface(hmodel.h_dict)
@@ -77,7 +74,10 @@ print("Finished running baseline case.")
 ### Run case with wind only reference tracking
 h_dict = load_hercules_input("hercules_input.yaml")
 del h_dict["battery"]
-h_dict["output_file"] = "outputs/hercules_output_wind_only.h5"
+h_dict["output_dir"] = "outputs_wind_only"
+
+# Rest log on controller to erase memory from previous run
+wind_controller.reset_log()
 
 hmodel = HerculesModel(h_dict)
 interface = HerculesInterface(hmodel.h_dict)
@@ -94,7 +94,9 @@ print("Finished running wind-only reference tracking case.")
 
 ### Run case with battery included
 h_dict = load_hercules_input("hercules_input.yaml")
-h_dict["output_file"] = "outputs/hercules_output_with_battery.h5"
+h_dict["output_dir"] = "outputs_with_battery"
+
+wind_controller.reset_log()
 hmodel = HerculesModel(h_dict)
 interface = HerculesInterface(hmodel.h_dict)
 controller = HybridSupervisoryControllerGeneric(

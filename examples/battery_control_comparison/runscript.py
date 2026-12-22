@@ -6,11 +6,8 @@ import pandas as pd
 from hercules import HerculesOutput
 from hercules.hercules_model import HerculesModel
 from hercules.utilities import load_hercules_input
-from hercules.utilities_examples import prepare_output_directory
 from hycon.controllers import BatteryController, HybridSupervisoryControllerGeneric
 from hycon.interfaces import HerculesInterface
-
-prepare_output_directory()
 
 parser = argparse.ArgumentParser(description="Plot outputs of battery market example")
 
@@ -63,7 +60,7 @@ def simulate(soc_0, clipping_thresholds, gain):
     # Extract the signals for plotting
     df_out = HerculesOutput("outputs/hercules_output.h5").df
     power_sequence = df_out["battery.power"].to_numpy()
-    soc_sequence = df_out["battery.soc"].to_numpy()
+    soc_sequence = df_out["battery.SOC"].to_numpy()
     time = df_out["time"].to_numpy()
     reference_sequence = df_out["external_signals.plant_power_reference"].to_numpy()
 

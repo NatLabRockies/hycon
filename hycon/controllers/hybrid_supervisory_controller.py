@@ -1,5 +1,3 @@
-import copy
-
 import numpy as np
 
 from hycon.controllers.controller_base import ControllerBase
@@ -38,13 +36,9 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
         self.set_controller_parameters(**controller_parameters)
 
         # Extract interconnection limit, if specified
-        self._interconnect_limit = self.plant_parameters.get("interconnect_limit", np.inf)
-        if self._interconnect_limit == -1 or self._interconnect_limit is None:
-            self._interconnect_limit = np.inf
-        if not isinstance(self._interconnect_limit, (float, int)) or self._interconnect_limit < -1:
-            raise ValueError(
-                "interconnect_limit must be a positive value (or -1, indicating no limit)."
-            )
+        self._interconnect_limit_export = self.plant_parameters.get(
+            "interconnect_limit_export", np.inf
+        )
 
     def set_controller_parameters(self, component_controllers=[], curtailment_order=None):
         """
@@ -73,7 +67,7 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
             self.curtailment_order = list(range(len(component_controllers) - 1, -1, -1))
         elif len(curtailment_order) != len(component_controllers):
             raise ValueError("curtailment_order must be the same length as component_controllers.")
-        elif not all([type(c) is int and c >= 0 for c in curtailment_order]):
+        elif not all([isinstance(c, int) and c >= 0 for c in curtailment_order]):
             raise ValueError(
                 "All entries in curtailment_order must be non-negative integers corresponding to "
                 "indices of component_controllers."
@@ -106,7 +100,8 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
             ):
                 # Ask to charge at the full charge rate---this will then indicate whether the
                 # storage would like to charge, for more complex battery controllers.
-                standin_measurements_dict = copy.deepcopy(measurements_dict)
+                standin_measurements_dict = dict(measurements_dict)  # Only a shallow copy needed
+                standin_measurements_dict[cc.cname] = dict(measurements_dict[cc.cname])
                 standin_measurements_dict[cc.cname]["power_reference"] = -cc.plant_parameters[
                     cc.cname
                 ]["charge_rate"]
@@ -127,7 +122,7 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
             provided_power_reference = None
 
         power_reference_total = min(
-            self._interconnect_limit,
+            self._interconnect_limit_export,
             measurements_dict.get("dynamic_interconnect_limit", np.inf),
             provided_power_reference if provided_power_reference is not None else np.inf,
         )
@@ -177,5 +172,9 @@ class HybridSupervisoryControllerGeneric(ControllerBase):
             controls_dict.update(cc.compute_controls(measurements_dict))
 
             power_export_total += measurements_dict[cc.cname]["power"]
+
+        # Log variables of interest
+        self.store("locally_generated_power", locally_generated_power_total)
+        self.store("power_export_total", power_export_total)
 
         return controls_dict
