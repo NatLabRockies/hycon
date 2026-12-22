@@ -1,7 +1,7 @@
 import copy
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 from hycon.interfaces.interface_base import InterfaceBase
 
