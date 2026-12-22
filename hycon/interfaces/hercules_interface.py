@@ -1,6 +1,7 @@
 import copy
 
 import pandas as pd
+import numpy as np
 
 from hycon.interfaces.interface_base import InterfaceBase
 
@@ -76,17 +77,6 @@ class HerculesInterfaceBase(InterfaceBase):
                 raise ValueError(f"Component '{c}' has unrecognized type '{c_type}' for Hycon.")
 
         self._lmp_da_keys = tuple(f"{self.lmp_da_key}_{h:02d}" for h in range(24))
-
-        if "interconnect_limit" in self.plant_parameters:
-            if "interconnect_limit_export" in self.plant_parameters:
-                raise ValueError(
-                    "Both 'interconnect_limit' and 'interconnect_limit_export'"
-                    " are present in plant parameters."
-                )
-            self.plant_parameters["interconnect_limit_export"] = self.plant_parameters.pop(
-                "interconnect_limit"
-            )
-        # TODO: Figure out the case where there is no limit. This should appear here, I think.
 
     def get_measurements(self, h_dict):
         time = h_dict["time"]
@@ -198,6 +188,24 @@ class HerculesV2Interface(HerculesInterfaceBase):
     battery_soc_min_key = "min_SOC"
     lmp_da_key = "lmp_da"
     lmp_rt_key = "lmp_rt"
+
+    def __init__(self, h_dict):
+        super().__init__(h_dict)
+
+        # Handle interconnection limit for v2 Hercules
+        if "interconnect_limit" in self.plant_parameters:
+            limit = self.plant_parameters.pop("interconnect_limit")
+            if limit is None:
+                limit = np.inf
+            elif limit == -1:
+                limit = np.inf
+            elif not isinstance(limit, (float, int)) or limit < -1:
+                raise ValueError(
+                    "interconnect_limit must be a positive value (or -1, indicating no limit)."
+                )
+            self.plant_parameters["interconnect_limit_export"] = limit
+        else:
+            self.plant_parameters["interconnect_limit_export"] = np.inf
 
 
 class HerculesV3Interface(HerculesInterfaceBase):

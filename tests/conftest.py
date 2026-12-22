@@ -40,7 +40,7 @@ def test_hercules_v3_dict():
     return {
         "dt": 1,
         "time": 0,
-        "plant": {"interconnect_limit": None},
+        "plant": {"interconnect_limit_export": 100000.0},
         "wind_farm": {
             "n_turbines": 2,
             "capacity_rated": 10000.0,
@@ -96,7 +96,7 @@ def test_hercules_v2_dict():
     return {
         "dt": 1,
         "time": 0,
-        "plant": {"interconnect_limit": None},
+        "plant": {"interconnect_limit": 100000.0},
         "wind_farm": {
             "n_turbines": 2,
             "capacity": 10000.0,
