@@ -191,8 +191,8 @@ def test_HybridSupervisoryControllerGeneric_limits(test_hercules_v3_dict, test_i
     """
     # Set an interconnection limit
     interconnect_limit = 1500.0
-    test_hercules_v3_dict["plant"]["interconnect_limit"] = interconnect_limit
-    test_interface_hercules.plant_parameters["interconnect_limit"] = interconnect_limit
+    test_hercules_v3_dict["plant"]["interconnect_limit_export"] = interconnect_limit
+    test_interface_hercules.plant_parameters["interconnect_limit_export"] = interconnect_limit
     test_hercules_v3_dict["component_names"] = ["solar_farm", "battery"]
     test_interface_hercules.component_names = ["solar_farm", "battery"]
     # Establish lower controllers

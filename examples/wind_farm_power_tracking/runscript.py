@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 from hercules.hercules_model import HerculesModel
 from hercules.utilities import load_hercules_input
-from hercules.utilities_examples import prepare_output_directory
 from hycon.controllers import (
     HybridSupervisoryControllerGeneric,
     WindFarmPowerDistributingController,
@@ -12,8 +11,6 @@ from plot_outputs import plot_outputs
 
 generate_output_plots = True
 ramp_rate_limit = 200  # kW/s, set to None for no ramp rate limit
-
-prepare_output_directory()
 
 ### Open loop controller run
 h_dict = load_hercules_input("hercules_input.yaml")

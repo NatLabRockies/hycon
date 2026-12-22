@@ -93,15 +93,22 @@ class ControllerBase(LoggerMixin, metaclass=ABCMeta):
         # hypothetical calculation are discarded by the restore.
         loggers = self._logger_tree()
         memo = {id(logger): logger for logger in loggers}
-        # Interfaces are shared plant/simulator handles, not controller state; don't copy them.
+        # Interfaces (shared plant/simulator handles) and frozen attributes are not controller
+        # state; map them to themselves so no logger's snapshot copies them, even when they are
+        # reachable through other attributes.
         for logger in loggers:
-            interface = logger.__dict__.get("_s")
-            if interface is not None:
-                memo[id(interface)] = interface
+            for name in ("_s", *logger._frozen_attributes):
+                obj = logger.__dict__.get(name)
+                if obj is not None:
+                    memo[id(obj)] = obj
         snapshots = []
         for logger in loggers:
             logger.__dict__.setdefault("_log_row", {})
-            state = {k: v for k, v in logger.__dict__.items() if k != "_log_cache"}
+            state = {
+                k: v
+                for k, v in logger.__dict__.items()
+                if k != "_log_cache" and k not in logger._frozen_attributes
+            }
             snapshots.append((logger, copy.deepcopy(state, memo)))
         try:
             return self.compute_controls(measurements_dict)

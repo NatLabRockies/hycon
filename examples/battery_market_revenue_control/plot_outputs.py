@@ -25,7 +25,7 @@ def plot_outputs():
 
     ax.plot(
         df["time"],
-        df["external_signals.lmp_da"],
+        df["external_signals.LMP_DA"],
         label="Day-ahead LMP",
         color="k",
         linestyle="--",
@@ -33,7 +33,7 @@ def plot_outputs():
     )
     ax.plot(
         df["time"],
-        df["external_signals.lmp_rt"],
+        df["external_signals.LMP_RT"],
         label="Real-time LMP",
         color="k",
         linestyle="-",
@@ -42,7 +42,7 @@ def plot_outputs():
 
     # Process and plot the day ahead top and bottom 4 and 1
     # for each midnight to midnight (UTC) period
-    df_reduced = df[["time_utc", "external_signals.lmp_da"]].copy()
+    df_reduced = df[["time_utc", "external_signals.LMP_DA"]].copy()
 
     # Create an hourly version for the DA LMP (drop all periods that aren't on an hour)
     df_hr = df_reduced[df_reduced["time_utc"].dt.minute == 0].copy(deep=True)
@@ -52,7 +52,7 @@ def plot_outputs():
     df_hr["hour"] = df_hr["time_utc"].dt.hour
 
     df_hourly = df_hr.pivot_table(
-        values="external_signals.lmp_da",
+        values="external_signals.LMP_DA",
         index="date",
         columns="hour",
         aggfunc="first",  # Use first value if multiple entries per hour
@@ -168,7 +168,7 @@ def plot_outputs():
 
     color = "C0"
     ax2.set_ylabel("State of charge [-]", color=color)
-    ax2.plot(df["time"], df["battery.soc"], color=color)
+    ax2.plot(df["time"], df["battery.SOC"], color=color)
     ax2.tick_params(axis="y", labelcolor=color)
 
     for ax in axarr:
@@ -176,7 +176,7 @@ def plot_outputs():
         ax.legend(loc="upper right")
 
     # Compute total revenue on real-time market
-    df["revenue_rt"] = df["battery.power"] / 1e3 * df["external_signals.lmp_rt"] / 3600
+    df["revenue_rt"] = df["battery.power"] / 1e3 * df["external_signals.LMP_RT"] / 3600
     print("Real-time revenue over simulation: ${:.2f}".format(df["revenue_rt"].sum()))
 
     return fig
