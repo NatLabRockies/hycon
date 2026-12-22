@@ -199,9 +199,9 @@ class HerculesV2Interface(HerculesInterfaceBase):
                 limit = np.inf
             elif limit == -1:
                 limit = np.inf
-            elif not isinstance(limit, (float, int)) or limit < -1:
+            elif not isinstance(limit, (float, int)) or not (limit >= 0):
                 raise ValueError(
-                    "interconnect_limit must be a positive value (or -1, indicating no limit)."
+                    "interconnect_limit must be non-negative (or -1, indicating no limit)."
                 )
             self.plant_parameters["interconnect_limit_export"] = limit
         else:
