@@ -17,6 +17,11 @@ class LoggerMixin:
     or write_log() to retrieve the results.
     """
 
+    # Attributes that are never modified during runtime (e.g. loaded forecast tables); they are
+    # neither copied nor restored by ControllerBase.compute_controls_without_updating_state or 
+    # similar methods.
+    _frozen_attributes = ()
+
     def __init__(self):
         self._log_row = {}
         self._log_cache = []

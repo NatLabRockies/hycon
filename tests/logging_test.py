@@ -9,6 +9,7 @@ from hycon.controllers import (
 )
 from hycon.controllers.controller_base import ControllerBase
 from hycon.interfaces.interface_base import InterfaceBase
+from hycon.logger import LoggerMixin
 
 
 class PassthroughInterface(InterfaceBase):
@@ -365,10 +366,10 @@ def test_logging_handles_cycles_and_shared_sub_loggers():
     assert supervisor.get_log().empty
 
 
-def test_what_if_skips_no_snapshot_attributes():
-    # Attributes in _no_snapshot_attributes are neither copied nor restored; state is restored.
+def test_what_if_does_not_copy_frozen_attributes():
+    # Frozen objects are never copied, even when reachable through other attributes or loggers.
     class UncopyableTable(list):
-        def __deepcopy__(self):
+        def __deepcopy__(self, memo):
             raise AssertionError("Read-only tables must not be copied.")
 
     class TableController(LoggingController):
@@ -378,7 +379,35 @@ def test_what_if_skips_no_snapshot_attributes():
     controller = TableController(interface)
     table = UncopyableTable([1.0, 2.0])
     controller.table = table
+    controller.alias = table
+    controller.inputs = {"table": table}
+    component = LoggingController(interface)
+    component.cname = "component"
+    component.table = table
+    controller.components = [component]
+
     controller.compute_controls_without_updating_state({"ref": 100.0, "y": 0.0})
     assert controller.x == 0.0
     assert controller.table is table
+    assert controller.alias is table
+    assert controller.inputs["table"] is table
+    assert component.table is table
     assert controller._s is interface
+
+
+def test_what_if_handles_plain_logger_mixin_sub_loggers():
+    class Helper(LoggerMixin):
+        def __init__(self):
+            super().__init__()
+            self.count = 0
+
+    class HelperController(LoggingController):
+        def compute_controls(self, measurements_dict):
+            self.helper.count += 1
+            return super().compute_controls(measurements_dict)
+
+    controller = HelperController(PassthroughInterface())
+    controller.helper = Helper()
+    controller.compute_controls_without_updating_state({"ref": 100.0, "y": 0.0})
+    assert controller.x == 0.0
+    assert controller.helper.count == 0
