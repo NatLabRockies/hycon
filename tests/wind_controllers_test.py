@@ -1,6 +1,5 @@
 import numpy as np
 import pandas as pd
-import pytest
 from hycon.controllers import (
     LookupBasedWakeSteeringController,
     WindFarmPowerDistributingController,
@@ -9,23 +8,22 @@ from hycon.controllers import (
 from hycon.controllers.wind_farm_power_tracking_controller import POWER_SETPOINT_DEFAULT
 
 
-@pytest.mark.skip  # Skip this one as of Hycon v0.9, since HerculesV1Interface removed.
-def test_LookupBasedWakeSteeringController(test_hercules_v1_dict, test_interface_hercules_ad):
+# @pytest.mark.skip  # Skip this one as of Hycon v0.9, since HerculesV1Interface removed.
+def test_LookupBasedWakeSteeringController(test_hercules_v3_dict, test_interface_standin):
     # No lookup table passed; simply passes through wind direction to yaw angles
     test_controller = LookupBasedWakeSteeringController(
-        interface=test_interface_hercules_ad, cname="wind_farm"
+        interface=test_interface_standin, cname="wind_farm"
     )
 
-    # Check that the controller can be stepped
-    test_hercules_v1_dict["time"] = 20
-    test_dict_out = test_controller.step(input_dict=test_hercules_v1_dict)
-    test_angles = np.array(
-        test_dict_out["hercules_comms"]["amr_wind"]["test_farm"]["turbine_yaw_angles"]
+    test_wind_directions = [271.0, 272.5]
+
+    # Check control solution for a case without a lookup table
+    test_hercules_v3_dict["time"] = 20
+    test_dict_out = test_controller.compute_controls(
+        measurements_dict={"wind_farm": {"wind_directions": test_wind_directions}}
     )
-    wind_directions = np.array(
-        test_hercules_v1_dict["hercules_comms"]["amr_wind"]["test_farm"]["turbine_wind_directions"]
-    )
-    assert np.allclose(test_angles, wind_directions)
+    test_angles = np.array(test_dict_out["wind_farm"]["yaw_angles"])
+    assert np.allclose(test_angles, test_wind_directions)
 
     # Lookup table that specified 20 degree offset for T000, 10 degree offset for T001 for all
     # wind directions
@@ -39,20 +37,17 @@ def test_LookupBasedWakeSteeringController(test_hercules_v1_dict, test_interface
         }
     )
     test_controller = LookupBasedWakeSteeringController(
-        interface=test_interface_hercules_ad,
+        interface=test_interface_standin,
         cname="wind_farm",
         controller_parameters={"df_yaw": df_opt_test},
     )
 
-    test_hercules_v1_dict["time"] = 20
-    test_dict_out = test_controller.step(input_dict=test_hercules_v1_dict)
-    test_angles = np.array(
-        test_dict_out["hercules_comms"]["amr_wind"]["test_farm"]["turbine_yaw_angles"]
+    test_hercules_v3_dict["time"] = 20
+    test_dict_out = test_controller.compute_controls(
+        measurements_dict={"wind_farm": {"wind_directions": test_wind_directions}}
     )
-    wind_directions = np.array(
-        test_hercules_v1_dict["hercules_comms"]["amr_wind"]["test_farm"]["turbine_wind_directions"]
-    )
-    assert np.allclose(test_angles, wind_directions - test_offsets)
+    test_angles = np.array(test_dict_out["wind_farm"]["yaw_angles"])
+    assert np.allclose(test_angles, test_wind_directions - test_offsets)
 
 
 def test_WindFarmPowerDistributingController(test_hercules_v3_dict, test_interface_hercules):
