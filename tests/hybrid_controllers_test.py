@@ -6,6 +6,7 @@ from hycon.controllers import (
     BatteryPassthroughController,
     HybridSupervisoryControllerGeneric,
     HydrogenPlantController,
+    PriceCurtailingController,
     SolarPassthroughController,
     WindFarmPowerDistributingController,
     WindFarmPowerTrackingController,
@@ -239,6 +240,55 @@ def test_HybridSupervisoryControllerGeneric_limits(test_hercules_v3_dict, test_i
     battery_setpoint_test = out_dict["battery"]["power_setpoint"]
 
     assert np.isclose(battery_setpoint_test, -solar_current)
+
+    # The curtailment order is logged each step; by default the last controller is cut first.
+    last_row = test_controller._log_cache[-1]
+    assert last_row["curtailment_rank_battery"] == 0
+    assert last_row["curtailment_rank_solar_farm"] == 1
+
+
+def test_HybridSupervisoryControllerGeneric_cleared_DA_cut(
+    test_hercules_v3_dict, test_interface_hercules
+):
+    # Joint cleared DA above the interconnect limit is cut in curtailment order (rank 0 first) (AI)
+    interconnect_limit = 5500.0
+    test_hercules_v3_dict["plant"]["interconnect_limit_export"] = interconnect_limit
+    test_interface_hercules.plant_parameters["interconnect_limit_export"] = interconnect_limit
+    test_hercules_v3_dict["component_names"] = ["wind_farm", "solar_farm"]
+    test_interface_hercules.component_names = ["wind_farm", "solar_farm"]
+    test_hercules_v3_dict["external_signals"]["LMP_RT"] = 25.0
+    test_hercules_v3_dict["external_signals"]["LMP_DA"] = 30.0
+
+    wind_controller = PriceCurtailingController(
+        test_interface_hercules,
+        "wind_farm",
+        controller_parameters={
+            "power_tracking_controller": WindFarmPowerTrackingController(
+                test_interface_hercules, "wind_farm"
+            )
+        },
+    )
+    solar_controller = PriceCurtailingController(
+        test_interface_hercules,
+        "solar_farm",
+        controller_parameters={
+            "power_tracking_controller": SolarPassthroughController(
+                test_interface_hercules, "solar_farm"
+            )
+        },
+    )
+    test_controller = HybridSupervisoryControllerGeneric(
+        interface=test_interface_hercules,
+        controller_parameters={
+            "component_controllers": [wind_controller, solar_controller],
+            "curtailment_order": [0, 1],  # Wind cut first (AI)
+        },
+    )
+    test_controller.step(test_hercules_v3_dict)
+
+    # Offers are 5500 (wind, capped at the limit) and 1200 (solar); wind absorbs the cut (AI)
+    assert wind_controller._log_cache[-1]["power_cleared_DA"] == 4300.0
+    assert solar_controller._log_cache[-1]["power_cleared_DA"] == 1200.0
 
 
 def test_HydrogenPlantController(test_hercules_v3_dict, test_interface_hercules):

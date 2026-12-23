@@ -24,7 +24,9 @@ def compute_controls(self, measurements_dict):
 `store()` adds a value to the pending row; it does not append a row to the log or
 write a file. Repeated calls with the same name replace the pending value.
 Attributes are not observed automatically: use `self.store("x", self.x)` at the
-point in the calculation whose value you want to record.
+point in the calculation whose value you want to record. `get_stored(name)` returns a
+pending value, e.g. so a supervisor can adjust a component controller's value before
+it is committed.
 
 ## Commit a row
 
@@ -59,6 +61,11 @@ logged only once.
 On return or error, `compute_controls_without_updating_state()` restores the
 pending values from before the hypothetical calculation, discarding values
 stored during it. It does not append a row to the cache.
+
+The hypothetical calculation snapshots and restores each controller's attributes. Large
+attributes that `compute_controls()` never modifies, such as loaded forecast tables, can be
+listed in the class attribute `_frozen_attributes` so they are neither copied nor
+restored.
 
 ## Retrieve and write results
 
