@@ -24,7 +24,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy~=2.0",
-    "pandas~=2.0",
+    "pandas[performance]~=2.0",
     "matplotlib~=3.0",
     "floris~=4.3",
     "zmq",
